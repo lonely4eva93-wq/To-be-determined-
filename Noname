@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SignalWatcher AI</title>
+
+<style>
+body {
+  margin:0;
+  font-family: Arial;
+  background:#05070d;
+  color:#e6fbff;
+}
+
+header {
+  padding:15px;
+  border-bottom:1px solid #0ff;
+  display:flex;
+  justify-content:space-between;
+}
+
+.grid {
+  display:grid;
+  grid-template-columns: 2fr 1fr;
+  gap:15px;
+  padding:15px;
+}
+
+.panel {
+  background:#0b1220;
+  border:1px solid #0ff3;
+  padding:15px;
+  border-radius:10px;
+}
+
+h2 {color:#5eead4;}
+
+.dim {
+  margin-bottom:10px;
+  padding:10px;
+  border:1px solid #ffffff11;
+  border-radius:8px;
+}
+
+.bar {
+  height:6px;
+  background:#222;
+  margin-top:5px;
+}
+
+.fill {
+  height:100%;
+  background:#5eead4;
+}
+
+.console {
+  background:black;
+  height:200px;
+  overflow:auto;
+  padding:10px;
+  font-family:monospace;
+}
+
+input,textarea,button {
+  width:100%;
+  margin-top:8px;
+  padding:8px;
+  background:#000;
+  color:white;
+  border:1px solid #0ff5;
+}
+
+button {
+  background:#0ff2;
+  cursor:pointer;
+}
+
+.timeline {
+  margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>SignalWatcher AI</h1>
+  <div>Status: ACTIVE</div>
+</header>
+
+<div class="grid">
+
+  <!-- LEFT -->
+  <div>
+
+    <div class="panel">
+      <h2>Dimensions</h2>
+
+      <div class="dim">
+        Physical
+        <div class="bar"><div class="fill" style="width:70%"></div></div>
+      </div>
+
+      <div class="dim">
+        Network
+        <div class="bar"><div class="fill" style="width:40%"></div></div>
+      </div>
+
+      <div class="dim">
+        Unknown
+        <div class="bar"><div class="fill" style="width:20%"></div></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Live Signal Console</h2>
+      <div class="console" id="console"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Log Signal</h2>
+
+      <input id="pattern" placeholder="Pattern (ex: △≋✶)">
+      <input id="confidence" placeholder="Confidence">
+      <textarea id="notes" placeholder="Notes"></textarea>
+
+      <button onclick="logSignal()">Log Signal</button>
+    </div>
+
+  </div>
+
+  <!-- RIGHT -->
+  <div>
+
+    <div class="panel">
+      <h2>Watcher Status</h2>
+      <p>Node A: ONLINE</p>
+      <p>Listener: ACTIVE</p>
+      <p>Anomalies: 2 ⚠</p>
+    </div>
+
+    <div class="panel">
+      <h2>Timeline</h2>
+      <div id="timeline" class="timeline"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Reality Anchor</h2>
+      <p>Evidence: Not Confirmed</p>
+      <p>Pattern: Detected</p>
+      <p>Cause: Unknown</p>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+
+function logToConsole(text){
+  const c = document.getElementById("console");
+  c.innerHTML += "<div>"+text+"</div>";
+  c.scrollTop = c.scrollHeight;
+}
+
+async function logSignal(){
+
+  const pattern = document.getElementById("pattern").value;
+  const confidence = document.getElementById("confidence").value;
+  const notes = document.getElementById("notes").value;
+
+  const res = await fetch("/log",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({pattern,confidence,notes})
+  });
+
+  const data = await res.json();
+
+  logToConsole("Logged: "+data.pattern);
+
+  const t = document.getElementById("timeline");
+  t.innerHTML = "<div>"+new Date().toLocaleTimeString()+" - "+pattern+"</div>" + t.innerHTML;
+}
+
+function simulate(){
+  const msgs = [
+    "Scanning network...",
+    "Watcher heartbeat OK",
+    "Minor anomaly detected",
+    "No threats confirmed",
+    "Pattern check complete"
+  ];
+
+  logToConsole(msgs[Math.floor(Math.random()*msgs.length)]);
+}
+
+setInterval(simulate,3000);
+
+logToConsole("System initialized");
+
+</script>
+
+</body>
+</html>
